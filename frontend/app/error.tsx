@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { useLanguage } from "../context/LanguageContext";
 
 export default function Error({
@@ -55,12 +56,12 @@ export default function Error({
         >
           {t("common.tryAgain")}
         </button>
-        <a
+        <Link
           href="/"
           className="sami-btn-light rounded-sm px-7 py-3 text-[11px] tracking-[0.14em]"
         >
           {t("common.backToHome")}
-        </a>
+        </Link>
       </div>
     </div>
   );

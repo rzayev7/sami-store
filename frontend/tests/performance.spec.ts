@@ -68,8 +68,10 @@ test.describe("Performance", () => {
         let total = 0;
         const observer = new PerformanceObserver((list) => {
           for (const entry of list.getEntries()) {
-            if (!(entry as any).hadRecentInput) {
-              total += (entry as any).value;
+            // LayoutShift isn't in lib.dom yet, so narrow the entry ourselves.
+            const shift = entry as PerformanceEntry & { hadRecentInput?: boolean; value?: number };
+            if (!shift.hadRecentInput) {
+              total += shift.value ?? 0;
             }
           }
         });

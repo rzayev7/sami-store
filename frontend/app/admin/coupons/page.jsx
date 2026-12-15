@@ -11,6 +11,8 @@ export default function CouponsPage() {
   const [form, setForm] = useState({ code: "", discountPercentage: "", expiresAt: "" });
   const [editingId, setEditingId] = useState("");
   const [error, setError] = useState("");
+  // Captured once per mount so render stays pure (react-hooks/purity).
+  const [now] = useState(() => Date.now());
 
   const load = async () => {
     try {
@@ -111,7 +113,7 @@ export default function CouponsPage() {
           </thead>
           <tbody>
             {coupons.map((coupon) => {
-              const isExpired = new Date(coupon.expiresAt).getTime() < Date.now();
+              const isExpired = new Date(coupon.expiresAt).getTime() < now;
               return (
                 <tr key={coupon._id} className="border-b border-[var(--color-line)]">
                   <td className="px-2 py-2 font-semibold">{coupon.code}</td>

@@ -1,39 +1,53 @@
-// backend/src/scripts/createAdmin.js
-require("dotenv").config({ path: require("path").resolve(__dirname, "../../../backend/.env") });
+/**
+ * Bootstrap the first admin account.
+ *
+ * Usage:
+ *   node src/scripts/createAdmin.js <email> <password>
+ * or set ADMIN_EMAIL / ADMIN_PASSWORD in backend/.env and run without arguments.
+ *
+ * Credentials are never hard-coded; the password is hashed by the Admin
+ * model's pre-save hook (bcrypt).
+ */
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, "../../.env") });
 
 const mongoose = require("mongoose");
 const Admin = require("../models/Admin");
 
-const MONGO_URI = process.env.MONGO_URI;
+const MIN_PASSWORD_LENGTH = 12;
 
-async function run() {
-  try {
-    await mongoose.connect(MONGO_URI);
-    console.log("✅ Connected to MongoDB");
+const email = String(process.argv[2] || process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+const password = String(process.argv[3] || process.env.ADMIN_PASSWORD || "");
 
-    const email = "admin@samistore.com";
-    const password = "admin123"; // ПАРОЛЬ В ЧИСТОМ ВИДЕ
-
-    const existing = await Admin.findOne({ email });
-    if (existing) {
-      console.log("⚠️ Admin already exists with this email:", email);
-      process.exit(0);
-    }
-
-    const admin = await Admin.create({
-      email,
-      password, // <-- БЕЗ bcrypt здесь
-    });
-
-    console.log("✅ Admin created:");
-    console.log({ id: admin._id.toString(), email: admin.email });
-    console.log("Use this password to log in:", password);
-
-    process.exit(0);
-  } catch (err) {
-    console.error("❌ Error creating admin:", err);
-    process.exit(1);
-  }
+function fail(message) {
+  console.error(message);
+  process.exit(1);
 }
 
-run();
+async function run() {
+  if (!process.env.MONGO_URI) fail("MONGO_URI is not set (backend/.env).");
+  if (!email || !password) {
+    fail("Usage: node src/scripts/createAdmin.js <email> <password>  (or set ADMIN_EMAIL / ADMIN_PASSWORD)");
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    fail(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+  }
+
+  await mongoose.connect(process.env.MONGO_URI);
+
+  const existing = await Admin.findOne({ email });
+  if (existing) {
+    console.log(`Admin already exists: ${email}. Use scripts/changeAdminPassword.js to rotate the password.`);
+    return;
+  }
+
+  const admin = await Admin.create({ email, password });
+  console.log(`Admin created: ${admin.email} (${admin._id})`);
+}
+
+run()
+  .catch((err) => {
+    console.error("Failed to create admin:", err.message);
+    process.exitCode = 1;
+  })
+  .finally(() => mongoose.disconnect());

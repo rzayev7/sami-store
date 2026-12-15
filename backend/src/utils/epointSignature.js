@@ -23,10 +23,16 @@ const buildSignedRequest = ({ payload, privateKey }) => {
   return { data, signature };
 };
 
+/**
+ * Verify a gateway callback signature in constant time so the comparison
+ * can't leak how many leading bytes matched (timing side channel).
+ */
 const verifySignature = ({ data, signature, privateKey }) => {
   if (!data || !signature) return false;
-  const expected = signData({ data, privateKey });
-  return expected === signature;
+  const expected = Buffer.from(signData({ data, privateKey }), "utf8");
+  const received = Buffer.from(String(signature), "utf8");
+  if (expected.length !== received.length) return false;
+  return crypto.timingSafeEqual(expected, received);
 };
 
 const decodeData = (data) => {
