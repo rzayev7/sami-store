@@ -15,6 +15,13 @@
 
 **Live:** [wearsamiofficial.com](https://wearsamiofficial.com)
 
+<br/>
+
+<img src="docs/screenshots/home-desktop.jpg" alt="SAMI storefront homepage on desktop" width="72%"/>&nbsp;
+<img src="docs/screenshots/home-mobile.jpg" alt="SAMI storefront homepage on mobile" width="21%"/>
+
+<sub>Desktop and mobile storefront: localized hero with a live promo countdown, currency and language switchers.</sub>
+
 </div>
 
 ---
@@ -92,6 +99,11 @@ A single [`middleware.ts`](frontend/middleware.ts) handles, before any page rend
 - **Locale routing:** infers the best language from the visitor's country (Vercel geolocation, with Cloudflare/CloudFront header fallbacks) and `Accept-Language`, then remembers the choice in a cookie. Retired locale prefixes are redirected for SEO continuity.
 - **Country-level access rules:** configurable through environment variables, with an IP-allowlist and token-cookie bypass, structured JSON logs, and a carve-out so customers returning from the payment gateway always reach their confirmation page.
 - **Admin gating:** admin routes are kept out of localization and redirected to login without a token.
+
+<p align="center">
+  <img src="docs/screenshots/home-arabic-rtl.jpg" alt="Arabic locale with full right-to-left layout" width="80%"/><br/>
+  <sub>Arabic locale: the whole layout mirrors to right-to-left, with translated copy and localized countdown labels.</sub>
+</p>
 
 ### AI-assisted catalog management
 Admins upload a product photo and a Next.js route handler sends it to Claude's vision API, which returns a structured draft (name, category, description, fabric and care, colors). The prompt restricts the output to the store's real categories and fabrics, and the response is parsed and validated before it reaches the form. See [`analyze-product/route.ts`](frontend/app/api/ai/analyze-product/route.ts).
